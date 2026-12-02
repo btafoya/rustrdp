@@ -32,6 +32,11 @@ Test AppImage (needs `linuxdeploy` with the appimage plugin on PATH; output in `
 `packaging/build-appimage.sh`. It bundles FreeRDP, GTK4 and libadwaita from the build host, so it runs on the
 same or newer glibc only, and FreeRDP links the distro's GPL-built FFmpeg: not for distribution yet.
 
+Debian 13 (trixie, e.g. Linux on ChromeOS) package, amd64, built in a `debian:trixie` Docker container:
+`packaging/build-deb.sh` → `target/deb/rustrdp_<version>_amd64.deb`, installed with `sudo apt install ./rustrdp_*.deb`.
+The vendored FreeRDP goes to `/usr/lib/rustrdp/lib` (binary RUNPATH), so it coexists with Debian's `libfreerdp3-3`;
+FFmpeg and the rest come from Debian as package dependencies.
+
 Integration test against FreeRDP's own shadow server (Xvfb + `freerdp-shadow-cli`):
 
 ```bash
@@ -63,7 +68,7 @@ Known gaps:
   rendering yet. A RemoteApp profile shows the whole remote surface in one window.
 - **Shared folders are read/write:** FreeRDP 3.33's drive channel has no read-only flag, so the UI does not offer one.
 - No microphone, smartcard, Wake-on-LAN, IME/Unicode input (keys are sent as scancodes), Windows or macOS.
-- No .deb / AppImage packaging yet. Printer redirection needs CUPS found when FreeRDP is configured.
+- AppImage is a test build only; the .deb targets Debian 13 amd64 only. Printer redirection needs CUPS found when FreeRDP is configured.
 - The vendored FreeRDP is a plain copy of the 3.33.0 tree, not a git submodule.
 - Not tested on Wayland or against Windows versions other than 11.
 

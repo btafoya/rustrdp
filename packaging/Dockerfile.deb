@@ -1,0 +1,18 @@
+# Build image for the Debian 13 (trixie) .deb; used by packaging/build-deb.sh.
+FROM debian:trixie
+
+# FreeRDP autodetects optional features from installed -dev packages: keep this list in step with
+# what the host build finds (Kerberos, CUPS, ALSA, PulseAudio, sndio, PC/SC, FFmpeg, JSON, cairo, libusb).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake ninja-build clang libclang-dev pkg-config curl ca-certificates dpkg-dev jq file \
+      libssl-dev libkrb5-dev libcups2-dev libasound2-dev libpulse-dev libsndio-dev libusb-1.0-0-dev \
+      libpcsclite-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libcjson-dev \
+      libjson-c-dev libcairo2-dev zlib1g-dev \
+      libgtk-4-dev libadwaita-1-dev libdbus-1-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pinned to the host toolchain; trixie's packaged rustc is older.
+ENV RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH
+RUN curl -sSf https://sh.rustup.rs | CARGO_HOME=/usr/local/cargo \
+      sh -s -- -y --no-modify-path --profile minimal --default-toolchain 1.97.1 \
+    && chmod -R a+rX /usr/local/rustup /usr/local/cargo
