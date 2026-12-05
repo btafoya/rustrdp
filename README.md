@@ -35,6 +35,11 @@ Built on Ubuntu 24.04, it starts on Ubuntu 26.04 (checked in an `ubuntu:26.04` c
 static type2 runtime, so no `libfuse2` is needed. It expects the host's ALSA, HarfBuzz, FriBidi, libusb and GL/GLES
 libraries (`libasound2t64 libharfbuzz0b libfribidi0 libusb-1.0-0 libgles2`), which a standard desktop install has.
 
+Flatpak bundle on the GNOME 50 runtime (needs `flatpak-builder` and the Flathub remote; the SDK, `rust-stable` and
+`llvm20` extensions install per-user on first run): `packaging/build-flatpak.sh` → `target/flatpak/rustrdp-<version>-x86_64.flatpak`,
+installed with `flatpak install --user rustrdp-*.flatpak` (the runtime comes from Flathub). On Ubuntu, `sudo apt install flatpak` first.
+Cargo downloads crates during the build, so the manifest is not Flathub-ready.
+
 Debian 13 (trixie, e.g. Linux on ChromeOS) package, amd64, built in a `debian:trixie` Docker container:
 `packaging/build-deb.sh` → `target/deb/rustrdp_<version>_amd64.deb`, installed with `sudo apt install ./rustrdp_*.deb`.
 The vendored FreeRDP goes to `/usr/lib/rustrdp/lib` (binary RUNPATH), so it coexists with Debian's `libfreerdp3-3`;

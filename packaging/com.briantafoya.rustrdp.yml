@@ -38,6 +38,7 @@ modules:
       - cargo build --release -p rustrdp
       - install -Dm755 target/release/rustrdp /app/bin/rustrdp
       # target/ is fresh (skipped below), so there is exactly one freerdp-sys out dir.
+      - mkdir -p /app/lib
       - cp -a target/release/build/freerdp-sys-*/out/lib/libfreerdp3.so.3* target/release/build/freerdp-sys-*/out/lib/libfreerdp-client3.so.3*
         target/release/build/freerdp-sys-*/out/lib/libwinpr3.so.3* /app/lib/
       - install -Dm644 data/com.briantafoya.rustrdp.desktop /app/share/applications/com.briantafoya.rustrdp.desktop
@@ -48,3 +49,5 @@ modules:
         skip:
           - target
           - .git
+          # holds a daemon socket, which flatpak-builder refuses to copy
+          - vendor/freerdp/.codegraph
