@@ -1,0 +1,50 @@
+# Flatpak manifest; built by packaging/build-flatpak.sh. GNOME 50 = freedesktop-sdk 25.08 base, whose
+# SDK carries the FreeRDP build deps (OpenSSL, krb5, CUPS, ALSA, PulseAudio, FFmpeg, libusb).
+id: com.briantafoya.rustrdp
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+# llvm20: bindgen needs libclang, which the GNOME SDK does not ship.
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.llvm20
+command: rustrdp
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --socket=pulseaudio
+  # printer redirection
+  - --socket=cups
+  # keyring crate talks Secret Service directly, not through the portal
+  - --talk-name=org.freedesktop.secrets
+  # drive redirection shares host folders
+  - --filesystem=home
+modules:
+  - name: rustrdp
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm20/bin
+      env:
+        CARGO_HOME: /run/build/rustrdp/cargo-home
+        LIBCLANG_PATH: /usr/lib/sdk/llvm20/lib
+      # ponytail: cargo fetches crates during the build; fine for local bundles, Flathub needs
+      # flatpak-cargo-generator sources instead.
+      build-args:
+        - --share=network
+    build-commands:
+      - cargo build --release -p rustrdp
+      - install -Dm755 target/release/rustrdp /app/bin/rustrdp
+      # target/ is fresh (skipped below), so there is exactly one freerdp-sys out dir.
+      - cp -a target/release/build/freerdp-sys-*/out/lib/libfreerdp3.so.3* target/release/build/freerdp-sys-*/out/lib/libfreerdp-client3.so.3*
+        target/release/build/freerdp-sys-*/out/lib/libwinpr3.so.3* /app/lib/
+      - install -Dm644 data/com.briantafoya.rustrdp.desktop /app/share/applications/com.briantafoya.rustrdp.desktop
+      - install -Dm644 data/com.briantafoya.rustrdp.svg /app/share/icons/hicolor/scalable/apps/com.briantafoya.rustrdp.svg
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - target
+          - .git

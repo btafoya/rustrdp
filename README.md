@@ -31,6 +31,9 @@ The workspace's `default-members` exclude the app so the core crates build witho
 Test AppImage (needs `linuxdeploy` with the appimage plugin on PATH; output in `target/appimage/`):
 `packaging/build-appimage.sh`. It bundles FreeRDP, GTK4 and libadwaita from the build host, so it runs on the
 same or newer glibc only, and FreeRDP links the distro's GPL-built FFmpeg: not for distribution yet.
+Built on Ubuntu 24.04, it starts on Ubuntu 26.04 (checked in an `ubuntu:26.04` container under Xvfb). It uses the
+static type2 runtime, so no `libfuse2` is needed. It expects the host's ALSA, HarfBuzz, FriBidi, libusb and GL/GLES
+libraries (`libasound2t64 libharfbuzz0b libfribidi0 libusb-1.0-0 libgles2`), which a standard desktop install has.
 
 Debian 13 (trixie, e.g. Linux on ChromeOS) package, amd64, built in a `debian:trixie` Docker container:
 `packaging/build-deb.sh` → `target/deb/rustrdp_<version>_amd64.deb`, installed with `sudo apt install ./rustrdp_*.deb`.

@@ -8,15 +8,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
 if [ "${1:-}" != "--inside" ]; then
-  # Same bump as build-appimage.sh: every build gets its own version. NO_BUMP=1 rebuilds the current one.
-  # ponytail: duplicated from build-appimage.sh; share it if a third packager appears.
-  if [ -z "${NO_BUMP:-}" ]; then
-    cur=$(sed -n 's/^version = "\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' Cargo.toml | head -1)
-    [ -n "$cur" ] || { echo "no version in Cargo.toml" >&2; exit 1; }
-    next="${cur%.*}.$((${cur##*.} + 1))"
-    sed -i "0,/^version = \"$cur\"\$/s//version = \"$next\"/" Cargo.toml
-    echo "version $cur -> $next"
-  fi
+  . packaging/bump-version.sh
   # --load: with a docker-container buildx builder the image would otherwise stay in the builder's cache.
   docker build --load -t rustrdp-deb -f packaging/Dockerfile.deb packaging/
   # Own target dir and CARGO_HOME: keeps trixie artifacts away from the host build, caches FreeRDP and crates.

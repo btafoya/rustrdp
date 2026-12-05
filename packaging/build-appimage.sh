@@ -8,15 +8,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
-# Every build bumps the patch version in the workspace Cargo.toml so builds never share a filename.
-# NO_BUMP=1 rebuilds the current version (e.g. after a failed run).
-if [ -z "${NO_BUMP:-}" ]; then
-  cur=$(sed -n 's/^version = "\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' Cargo.toml | head -1)
-  [ -n "$cur" ] || { echo "no version in Cargo.toml" >&2; exit 1; }
-  next="${cur%.*}.$((${cur##*.} + 1))"
-  sed -i "0,/^version = \"$cur\"\$/s//version = \"$next\"/" Cargo.toml
-  echo "version $cur -> $next"
-fi
+. packaging/bump-version.sh
 
 # Bundle the FreeRDP this build was linked against: target/release/build keeps one out dir per past
 # configuration, so `find | head -1` can pick a stale one. Cargo reports the right dir.
