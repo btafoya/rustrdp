@@ -263,6 +263,8 @@ fn refresh(ui: &Rc<Ui>) {
             } else {
                 "Try a different search."
             })
+            // StatusPage scrolls internally and ListBox rows get no spare height, so it collapses to a sliver.
+            .height_request(360)
             .build();
         ui.list.append(&page);
         return;
