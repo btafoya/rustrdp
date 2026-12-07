@@ -27,6 +27,13 @@ cp data/com.briantafoya.rustrdp.desktop "$app/"
 sed -i 's/^Icon=.*/Icon=com.briantafoya.rustrdp/' "$app/com.briantafoya.rustrdp.desktop"
 cp data/com.briantafoya.rustrdp.svg "$app/"
 
+# Symbolic icons are SVG, loaded through gdk-pixbuf. The host's loader is built against a newer librsvg
+# than the bundled one (Ubuntu 26.04), so ship ours. Bare module name: dlopen finds it via LD_LIBRARY_PATH.
+pixbuf=/usr/lib/x86_64-linux-gnu/gdk-pixbuf-2.0
+svg=$pixbuf/2.10.0/loaders/libpixbufloader-svg.so
+mkdir -p "$app/usr/lib"
+"$pixbuf/gdk-pixbuf-query-loaders" "$svg" | sed 's|^"/.*/|"|' >"$app/usr/lib/loaders.cache"
+
 cat >target/appimage/AppRun <<'EOF'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
@@ -34,6 +41,7 @@ here=$(dirname "$(readlink -f "$0")")
 export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export XDG_DATA_DIRS="$here/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export GSETTINGS_SCHEMA_DIR="$here/usr/share/glib-2.0/schemas"
+export GDK_PIXBUF_MODULE_FILE="$here/usr/lib/loaders.cache"
 exec "$here/usr/bin/rustrdp" "$@"
 EOF
 chmod +x target/appimage/AppRun
@@ -41,7 +49,7 @@ chmod +x target/appimage/AppRun
 cd target/appimage
 LD_LIBRARY_PATH="$fr" APPIMAGE_EXTRACT_AND_RUN=1 VERSION=$(cargo pkgid -p rustrdp --manifest-path "$root/Cargo.toml" | sed 's/.*[#@]//') \
   linuxdeploy --appdir AppDir --executable "$root/$bin" \
-    --library "$fr/libfreerdp3.so.3" --library "$fr/libfreerdp-client3.so.3" --library "$fr/libwinpr3.so.3" \
+    --library "$fr/libfreerdp3.so.3" --library "$fr/libfreerdp-client3.so.3" --library "$fr/libwinpr3.so.3" --library "$svg" \
     --desktop-file AppDir/com.briantafoya.rustrdp.desktop --icon-file AppDir/com.briantafoya.rustrdp.svg \
     --custom-apprun AppRun --output appimage
 ls -l "$root"/target/appimage/*.AppImage
